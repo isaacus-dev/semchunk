@@ -40,6 +40,9 @@ _NON_WHITESPACE_STRUCTURAL_SPLITTERS = (
     ".",
     "?",
     "!",
+    "。",
+    "？",
+    "！",
     # Clause separators.
     ";",
     ",",
