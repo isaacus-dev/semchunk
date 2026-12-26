@@ -918,7 +918,14 @@ def chunkerify(
 
     # Memoize the token counter if necessary.
     if memoize:
-        token_counter = _memoized_token_counters.setdefault(token_counter, lru_cache(cache_maxsize)(token_counter))
+        memoized_counter = lru_cache(cache_maxsize)(token_counter)
+
+        # Only a counter supplied directly by the caller can be reused across calls. Registering a
+        # wrapper created above would keep its tokenizer and cached texts alive after the chunker is gone.
+        if token_counter is tokenizer_or_token_counter:
+            memoized_counter = _memoized_token_counters.setdefault(token_counter, memoized_counter)
+
+        token_counter = memoized_counter
 
     # Construct and return the chunker.
     return Chunker(
