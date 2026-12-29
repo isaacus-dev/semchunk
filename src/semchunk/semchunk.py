@@ -85,7 +85,7 @@ _PRECEDER_WHITESPACE_PATTERNS = tuple(
 """A tuple of `(escaped_preceder, compiled_pattern)` pairs used to target whitespace characters preceded by structurally meaningful non-whitespace splitters."""
 
 
-def _split_text(text: str) -> tuple[str, bool, list[str]]:
+def _split_text(text: str) -> tuple[str, bool, Sequence[str]]:
     """Split text using the most structurally meaningful splitter possible."""
 
     splitter_is_whitespace = True
@@ -131,9 +131,9 @@ def _split_text(text: str) -> tuple[str, bool, list[str]]:
                 splitter_is_whitespace = False
                 break
 
-        # If no structurally meaningful splitter is present in the text, return an empty string as the splitter and the text as a list of characters.
+        # With no delimiter the string itself is the sequence of character splits.
         else:  # NOTE This code block will only be executed if the for loop completes without breaking.
-            return "", splitter_is_whitespace, list(text)
+            return "", splitter_is_whitespace, text
 
     # Return the splitter and the split text.
     return splitter, splitter_is_whitespace, text.split(splitter)
@@ -512,9 +512,14 @@ def chunk(
 
     offsets: list = []
     splitter_len = len(splitter)
-    local_split_starts = list(accumulate([len(split) + splitter_len for split in splits], initial=0))
     num_splits = len(splits)
     num_splits_plus_one = num_splits + 1
+    # Character offsets are already consecutive, including the end sentinel.
+    local_split_starts: Sequence[int] = (
+        list(accumulate([len(split) + splitter_len for split in splits], initial=0))
+        if splitter
+        else range(num_splits_plus_one)
+    )
 
     chunks = []
 
