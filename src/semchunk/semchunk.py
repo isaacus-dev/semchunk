@@ -182,6 +182,10 @@ def merge_splits(
 SpanNode: TypeAlias = tuple[tuple[int, int], list["SpanNode"], "SpanNode | None"]
 
 
+def _character_too_large(offset: int, chunk_size: int) -> ValueError:
+    return ValueError(f"The character at offset {offset} exceeds the effective chunk size of {chunk_size} tokens.")
+
+
 def chunk(
     text: "str | ILGSDocument",
     chunk_size: int,
@@ -216,6 +220,9 @@ def chunk(
         isaacus_client (isaacus.Isaacus, optional): An instance of the `isaacus.Isaacus` API client to use for AI chunking instead of a client constructed with default parameters. Defaults to `None`, in which case a client will be constructed with default parameters if AI chunking is enabled.
 
         cache_maxsize (int | None, optional): The maximum number of text-token count pairs that can be stored in the token counter's cache. Defaults to `None`, which makes the cache unbounded. This argument is only used if `memoize` is `True`.
+
+    Raises:
+        ValueError: If a single character cannot fit the effective chunk size, which may be reduced by overlap.
 
     Returns:
         list[str] | tuple[list[str], list[tuple[int, int]]]: A list of chunks up to `chunk_size`-tokens-long, with any whitespace used to split the text removed, and, if `offsets` is `True`, a list of tuples of the form `(start, end)` where `start` is the index of the first character of the chunk in the original text and `end` is the index of the character after the last character of the chunk such that `chunks[i] == text[offsets[i][0]:offsets[i][1]]`."""
@@ -529,6 +536,10 @@ def chunk(
 
         # If the split is over the chunk size, recursively chunk it.
         if token_counter(split) > local_chunk_size:
+            # Recursing on a single code point cannot make the split any smaller.
+            if len(split) == 1 and not split.isspace():
+                raise _character_too_large(split_start, local_chunk_size)
+
             new_chunks, new_offsets = chunk(
                 text=split,
                 chunk_size=local_chunk_size,
@@ -574,6 +585,9 @@ def chunk(
 
             else:
                 start = offsets[-1][1] if offsets else split_start
+
+                if token_counter(splitter) > local_chunk_size:
+                    raise _character_too_large(start, local_chunk_size)
 
                 chunks.append(splitter)
                 offsets.append((start, start + splitter_len))
