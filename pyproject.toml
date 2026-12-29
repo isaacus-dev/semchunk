@@ -57,7 +57,7 @@ Issues = "https://github.com/isaacus-dev/semchunk/issues"
 Source = "https://github.com/isaacus-dev/semchunk"
 
 [tool.hatch.build.targets.sdist]
-only-include = ['src/semchunk/__init__.py', 'src/semchunk/py.typed', 'src/semchunk/semchunk.py', 'pyproject.toml', 'README.md', 'LICENCE', 'CHANGELOG.md', 'tests/bench.py', 'tests/test_semchunk.py', '.github/workflows/ci.yml', 'tests/helpers.py']
+only-include = ['src/semchunk/__init__.py', 'src/semchunk/py.typed', 'src/semchunk/semchunk.py', 'pyproject.toml', 'README.md', 'LICENCE', 'CHANGELOG.md', 'tests/bench.py', 'tests/test_semchunk.py', 'tests/test_ai_chunking.py', '.github/workflows/ci.yml', 'tests/helpers.py']
 
 [tool.ruff]
 exclude = [
